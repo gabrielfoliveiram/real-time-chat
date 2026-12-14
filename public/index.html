@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Chat em tempo real</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 600px;
+            margin: 40px auto;
+        }
+
+        #mensagens {
+            list-style: none;
+            padding: 0;
+            border: 1px solid #ccc;
+            height: 300px;
+            overflow-y: auto;
+        }
+
+        #mensagens li {
+            padding: 8px 12px;
+        }
+
+        #mensagens li:nth-child(odd) {
+            background: #f3f3f3;
+        }
+
+        form {
+            display: flex;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        #texto,
+        #nome {
+            flex: 1;
+            padding: 8px;
+        }
+
+        #nome {
+            margin-bottom: 8px;
+            width: 200px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Chat em tempo real</h1>
+
+    <input id="nome" placeholder="Seu nome" autocomplete="off">
+
+    <ul id="mensagens"></ul>
+
+    <form id="formulario">
+        <input id="texto" placeholder="Digite sua mensagem..." autocomplete="off">
+        <button>Enviar</button>
+    </form>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io();
+
+        const formulario = document.getElementById('formulario');
+        const campoTexto = document.getElementById('texto');
+        const campoNome = document.getElementById('nome');
+        const lista = document.getElementById('mensagens');
+
+        formulario.addEventListener('submit', (evento) => {
+            evento.preventDefault();
+
+            const texto = campoTexto.value.trim();
+            if (!texto) return;
+
+            const nome = campoNome.value.trim() || 'Anônimo';
+            socket.emit('mensagem', { nome, texto });
+
+            campoTexto.value = '';
+            campoTexto.focus();
+        });
+
+        socket.on('mensagem', (dados) => {
+            const item = document.createElement('li');
+            item.textContent = `${dados.nome}: ${dados.texto}`;
+            lista.appendChild(item);
+            lista.scrollTop = lista.scrollHeight;
+        });
+    </script>
+</body>
+
+</html>
