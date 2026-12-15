@@ -25,8 +25,8 @@ Chat no navegador em que as mensagens aparecem na hora para todas as pessoas con
 Pré-requisito: [Node.js](https://nodejs.org) instalado.
 
 ```bash
-git clone https://github.com/gabrielfoliveiram/chat-tempo-real.git
-cd chat-tempo-real
+git clone https://github.com/gabrielfoliveiram/real-time-chat.git
+cd real-time-chat
 npm install
 npm run dev
 ```
