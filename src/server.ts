@@ -2,9 +2,30 @@ import {createServer} from 'http';
 import {Server} from 'socket.io';
 import express from 'express';
 
+interface Mensagem {
+    nome: string;
+    texto: string;
+}
+
+interface ServidorParaCliente {
+    canais: (lista: string[]) => void;
+    mensagem: (msg: Mensagem) => void;
+}
+
+interface ClienteParaServidor {
+    entrar: (canal: string) => void;
+    mensagem: (msg: Mensagem) => void;
+}
+
+interface DadosDoSocket {
+    canal?: string;
+}
+
+const CANAIS = ['geral', 'jogos', 'estudos'];
+
 const app = express();
 const httpServer = createServer(app);
-const io = new Server(httpServer);
+const io = new Server<ClienteParaServidor, ServidorParaCliente, {}, DadosDoSocket>(httpServer);
 const PORT = 3000;
 
 app.use(express.static('public'));
@@ -14,16 +35,37 @@ app.get('/sobre', (req, res) => {
 });
 
 io.on('connection', (socket) => {
-    console.log('Novo usuário conectado');
-    socket.on('disconnect', () => {
-        io.emit('mensagem', { nome: 'Sistema', texto: 'Alguém saiu do chat' });
+    socket.emit('canais', CANAIS);
+
+    socket.on('entrar', (canal) => {
+        if (!CANAIS.includes(canal)) return;
+
+        const anterior = socket.data.canal;
+        if (anterior === canal) return;
+
+        if (anterior) {
+            socket.leave(anterior);
+            io.to(anterior).emit('mensagem', { nome: 'Sistema', texto: 'Alguém saiu do canal' });
+        }
+
+        socket.join(canal);
+        socket.data.canal = canal;
+        io.to(canal).emit('mensagem', { nome: 'Sistema', texto: 'Alguém entrou no canal' });
     });
 
-    io.emit('mensagem', { nome: 'Sistema', texto: 'Alguém entrou no chat' });
-
     socket.on('mensagem', (msg) => {
-        console.log('Mensagem recebida:', msg);
-        io.emit('mensagem', msg);
+        const canal = socket.data.canal;
+        if (!canal) return;
+        if (typeof msg?.nome !== 'string' || typeof msg?.texto !== 'string') return;
+
+        io.to(canal).emit('mensagem', { nome: msg.nome, texto: msg.texto });
+    });
+
+    socket.on('disconnect', () => {
+        const canal = socket.data.canal;
+        if (canal) {
+            io.to(canal).emit('mensagem', { nome: 'Sistema', texto: 'Alguém saiu do canal' });
+        }
     });
 });
 

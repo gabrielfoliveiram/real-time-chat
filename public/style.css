@@ -1,0 +1,67 @@
+body {
+    font-family: sans-serif;
+    max-width: 800px;
+    margin: 40px auto;
+    display: flex;
+    gap: 16px;
+}
+
+aside {
+    width: 160px;
+}
+
+main {
+    flex: 1;
+}
+
+#canais {
+    list-style: none;
+    padding: 0;
+}
+
+#canais button {
+    width: 100%;
+    text-align: left;
+    padding: 6px 8px;
+    border: none;
+    background: none;
+    cursor: pointer;
+}
+
+#canais button.ativo {
+    background: #ddd;
+    font-weight: bold;
+}
+
+#mensagens {
+    list-style: none;
+    padding: 0;
+    border: 1px solid #ccc;
+    height: 300px;
+    overflow-y: auto;
+}
+
+#mensagens li {
+    padding: 8px 12px;
+}
+
+#mensagens li:nth-child(odd) {
+    background: #f3f3f3;
+}
+
+form {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+#texto,
+#nome {
+    flex: 1;
+    padding: 8px;
+}
+
+#nome {
+    margin-bottom: 8px;
+    width: 200px;
+}
